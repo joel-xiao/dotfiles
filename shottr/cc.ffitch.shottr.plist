@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>KeyboardShortcuts_area</key>
-	<string>{"carbonKeyCode":19,"carbonModifiers":768}</string>
+	<string>{"carbonKeyCode":0,"carbonModifiers":4608}</string>
 	<key>KeyboardShortcuts_fullscreen</key>
 	<string>{"carbonModifiers":768,"carbonKeyCode":18}</string>
 	<key>KeyboardShortcuts_ocr</key>
