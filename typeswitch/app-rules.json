@@ -1,1 +1,262 @@
-{"v":1,"rules":{"com.apple.Preview":{"bundleId":"com.apple.Preview","lastKnownName":"预览","lastKnownPath":"\/System\/Applications\/Preview.app","strategy":{"none":{}},"createdAt":819792096.064255,"updatedAt":819792096.064255},"com.google.Chrome":{"bundleId":"com.google.Chrome","lastKnownName":"Google Chrome","lastKnownPath":"\/Applications\/Google Chrome.app","strategy":{"fixed":{"inputMethodId":"com.tencent.inputmethod.wetype.pinyin"}},"createdAt":819792095.856054,"updatedAt":1798099376.5065331},"company.thebrowser.Browser":{"bundleId":"company.thebrowser.Browser","lastKnownName":"company.thebrowser.Browser","strategy":{"fixed":{"inputMethodId":"com.tencent.inputmethod.wetype.pinyin"}},"updatedAt":1798099376.5065331,"createdAt":1798099376.5065331},"com.mitchellh.ghostty":{"bundleId":"com.mitchellh.ghostty","lastKnownName":"Ghostty","lastKnownPath":"\/Applications\/Ghostty.app","strategy":{"none":{}},"createdAt":819792096.065359,"updatedAt":819792096.065359},"com.colliderli.iina":{"bundleId":"com.colliderli.iina","lastKnownName":"IINA","lastKnownPath":"\/Applications\/IINA.app","strategy":{"fixed":{"inputMethodId":"com.tencent.inputmethod.wetype.pinyin"}},"createdAt":819792096.065973,"updatedAt":1798099376.5065331},"net.kovidgoyal.kitty":{"bundleId":"net.kovidgoyal.kitty","lastKnownName":"kitty","lastKnownPath":"\/Applications\/kitty.app","strategy":{"none":{}},"createdAt":819792096.066219,"updatedAt":819792096.066219},"com.apple.finder":{"bundleId":"com.apple.finder","lastKnownName":"访达","lastKnownPath":"\/System\/Library\/CoreServices\/Finder.app","strategy":{"none":{}},"createdAt":819792096.062818,"updatedAt":819792096.062818},"com.tencent.workbuddy.mac":{"bundleId":"com.tencent.workbuddy.mac","lastKnownName":"WorkBuddy","lastKnownPath":"\/Applications\/WorkBuddy.app","strategy":{"none":{}},"createdAt":819792096.067137,"updatedAt":819792096.067137},"com.apple.CreateML":{"bundleId":"com.apple.CreateML","lastKnownName":"com.apple.CreateML","strategy":{"fixed":{"inputMethodId":"com.tencent.inputmethod.wetype.pinyin"}},"updatedAt":1798099376.5065331,"createdAt":1798099376.5065331},"ynote-desktop":{"bundleId":"ynote-desktop","lastKnownName":"有道云笔记","lastKnownPath":"\/Applications\/biji.app","strategy":{"none":{}},"createdAt":819792096.063925,"updatedAt":819792096.063925},"com.nssurge.surge-mac":{"bundleId":"com.nssurge.surge-mac","lastKnownName":"Surge","lastKnownPath":"\/Applications\/Surge.app","strategy":{"none":{}},"createdAt":819792096.06681,"updatedAt":819792096.06681},"com.apple.TextEdit":{"bundleId":"com.apple.TextEdit","lastKnownName":"文本编辑","lastKnownPath":"\/System\/Applications\/TextEdit.app","strategy":{"none":{}},"createdAt":819792096.063648,"updatedAt":819792096.063648},"com.microsoft.edgemac":{"bundleId":"com.microsoft.edgemac","lastKnownName":"com.microsoft.edgemac","strategy":{"fixed":{"inputMethodId":"com.tencent.inputmethod.wetype.pinyin"}},"updatedAt":1798099376.5065331,"createdAt":1798099376.5065331},"com.tencent.Foxmail":{"bundleId":"com.tencent.Foxmail","lastKnownName":"Foxmail","lastKnownPath":"\/Applications\/Foxmail.app","strategy":{"fixed":{"inputMethodId":"com.tencent.inputmethod.wetype.pinyin"}},"createdAt":819792096.064958,"updatedAt":1798099376.5065331},"com.openai.codex":{"bundleId":"com.openai.codex","lastKnownName":"ChatGPT","lastKnownPath":"\/Applications\/ChatGPT.app","strategy":{"none":{}},"createdAt":819792096.064606,"updatedAt":819792096.064606},"com.apple.ActivityMonitor":{"bundleId":"com.apple.ActivityMonitor","lastKnownName":"活动监视器","lastKnownPath":"\/System\/Applications\/Utilities\/Activity Monitor.app","strategy":{"none":{}},"createdAt":819792096.063302,"updatedAt":819792096.063302},"com.alienator88.Pearcleaner":{"bundleId":"com.alienator88.Pearcleaner","lastKnownName":"Pearcleaner","lastKnownPath":"\/Applications\/Pearcleaner.app","strategy":{"none":{}},"createdAt":819792096.066476,"updatedAt":819792096.066476},"com.electron.lark":{"bundleId":"com.electron.lark","lastKnownName":"飞书","lastKnownPath":"\/Applications\/Lark.app","strategy":{"none":{}},"createdAt":819792096.063076,"updatedAt":819792096.063076},"com.tencent.xinWeChat":{"bundleId":"com.tencent.xinWeChat","lastKnownName":"微信","lastKnownPath":"\/Applications\/WeChat.app","strategy":{"none":{}},"createdAt":819792096.06349,"updatedAt":819792096.06349}}}
+{
+  "v": 1,
+  "rules": {
+    "com.mitchellh.ghostty": {
+      "updatedAt": 1798116918.564234,
+      "bundleId": "com.mitchellh.ghostty",
+      "createdAt": 819792096.065359,
+      "lastKnownName": "Ghostty",
+      "strategy": {
+        "followLast": {}
+      },
+      "lastKnownPath": "/Applications/Ghostty.app"
+    },
+    "net.kovidgoyal.kitty": {
+      "bundleId": "net.kovidgoyal.kitty",
+      "createdAt": 819792096.066219,
+      "lastKnownPath": "/Applications/kitty.app",
+      "lastKnownName": "kitty",
+      "updatedAt": 1798116918.564234,
+      "strategy": {
+        "followLast": {}
+      }
+    },
+    "com.tencent.Foxmail": {
+      "updatedAt": 819809687.02337,
+      "bundleId": "com.tencent.Foxmail",
+      "createdAt": 819792096.064958,
+      "lastKnownName": "Foxmail",
+      "strategy": {
+        "followLast": {}
+      },
+      "lastKnownPath": "/Applications/Foxmail.app"
+    },
+    "com.colliderli.iina": {
+      "updatedAt": 1798099376.5065331,
+      "bundleId": "com.colliderli.iina",
+      "createdAt": 819792096.065973,
+      "lastKnownName": "IINA",
+      "strategy": {
+        "fixed": {
+          "inputMethodId": "com.tencent.inputmethod.wetype.pinyin"
+        }
+      },
+      "lastKnownPath": "/Applications/IINA.app"
+    },
+    "ynote-desktop": {
+      "updatedAt": 819792096.063925,
+      "bundleId": "ynote-desktop",
+      "createdAt": 819792096.063925,
+      "lastKnownName": "有道云笔记",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/Applications/biji.app"
+    },
+    "com.apple.TextEdit": {
+      "updatedAt": 819792096.063648,
+      "bundleId": "com.apple.TextEdit",
+      "createdAt": 819792096.063648,
+      "lastKnownName": "文本编辑",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/System/Applications/TextEdit.app"
+    },
+    "com.nssurge.surge-mac": {
+      "lastKnownName": "Surge",
+      "bundleId": "com.nssurge.surge-mac",
+      "createdAt": 819792096.06681,
+      "lastKnownPath": "/Applications/Surge.app",
+      "strategy": {
+        "none": {}
+      },
+      "updatedAt": 819792096.06681
+    },
+    "com.google.Chrome": {
+      "updatedAt": 1798099376.5065331,
+      "bundleId": "com.google.Chrome",
+      "createdAt": 819792095.856054,
+      "lastKnownName": "Google Chrome",
+      "strategy": {
+        "fixed": {
+          "inputMethodId": "com.tencent.inputmethod.wetype.pinyin"
+        }
+      },
+      "lastKnownPath": "/Applications/Google Chrome.app"
+    },
+    "com.apple.installer": {
+      "updatedAt": 819807015.981865,
+      "bundleId": "com.apple.installer",
+      "createdAt": 819807015.981865,
+      "lastKnownName": "安装器",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/System/Library/CoreServices/Installer.app"
+    },
+    "com.openai.codex": {
+      "updatedAt": 819792096.064606,
+      "bundleId": "com.openai.codex",
+      "createdAt": 819792096.064606,
+      "lastKnownName": "ChatGPT",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/Applications/ChatGPT.app"
+    },
+    "com.tencent.workbuddy.mac": {
+      "updatedAt": 819792096.067137,
+      "bundleId": "com.tencent.workbuddy.mac",
+      "createdAt": 819792096.067137,
+      "lastKnownName": "WorkBuddy",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/Applications/WorkBuddy.app"
+    },
+    "com.apple.ActivityMonitor": {
+      "updatedAt": 819809674.264854,
+      "bundleId": "com.apple.ActivityMonitor",
+      "createdAt": 819792096.063302,
+      "lastKnownName": "活动监视器",
+      "strategy": {
+        "followLast": {}
+      },
+      "lastKnownPath": "/System/Applications/Utilities/Activity Monitor.app"
+    },
+    "com.microsoft.edgemac": {
+      "updatedAt": 1798099376.5065331,
+      "bundleId": "com.microsoft.edgemac",
+      "createdAt": 1798099376.5065331,
+      "lastKnownName": "com.microsoft.edgemac",
+      "strategy": {
+        "fixed": {
+          "inputMethodId": "com.tencent.inputmethod.wetype.pinyin"
+        }
+      }
+    },
+    "com.grokapp.desktop": {
+      "updatedAt": 819797368.788933,
+      "bundleId": "com.grokapp.desktop",
+      "createdAt": 819797368.788933,
+      "lastKnownName": "Grok",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/Applications/Grok.app"
+    },
+    "com.apple.systempreferences": {
+      "updatedAt": 819792724.853602,
+      "bundleId": "com.apple.systempreferences",
+      "createdAt": 819792724.853602,
+      "lastKnownName": "系统设置",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/System/Applications/System Settings.app"
+    },
+    "com.apple.finder": {
+      "updatedAt": 819792096.062818,
+      "bundleId": "com.apple.finder",
+      "createdAt": 819792096.062818,
+      "lastKnownName": "访达",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/System/Library/CoreServices/Finder.app"
+    },
+    "com.alienator88.Pearcleaner": {
+      "updatedAt": 819792096.066476,
+      "bundleId": "com.alienator88.Pearcleaner",
+      "createdAt": 819792096.066476,
+      "lastKnownName": "Pearcleaner",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/Applications/Pearcleaner.app"
+    },
+    "com.apple.CreateML": {
+      "updatedAt": 1798099376.5065331,
+      "bundleId": "com.apple.CreateML",
+      "createdAt": 1798099376.5065331,
+      "lastKnownName": "com.apple.CreateML",
+      "strategy": {
+        "fixed": {
+          "inputMethodId": "com.tencent.inputmethod.wetype.pinyin"
+        }
+      }
+    },
+    "company.thebrowser.Browser": {
+      "updatedAt": 1798099376.5065331,
+      "bundleId": "company.thebrowser.Browser",
+      "createdAt": 1798099376.5065331,
+      "lastKnownName": "company.thebrowser.Browser",
+      "strategy": {
+        "fixed": {
+          "inputMethodId": "com.tencent.inputmethod.wetype.pinyin"
+        }
+      }
+    },
+    "com.electron.lark": {
+      "updatedAt": 819792096.063076,
+      "bundleId": "com.electron.lark",
+      "createdAt": 819792096.063076,
+      "lastKnownName": "飞书",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/Applications/Lark.app"
+    },
+    "com.apple.Preview": {
+      "updatedAt": 819792096.064255,
+      "bundleId": "com.apple.Preview",
+      "createdAt": 819792096.064255,
+      "lastKnownName": "预览",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/System/Applications/Preview.app"
+    },
+    "com.tencent.xinWeChat": {
+      "updatedAt": 819792096.06349,
+      "bundleId": "com.tencent.xinWeChat",
+      "createdAt": 819792096.06349,
+      "lastKnownName": "微信",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/Applications/WeChat.app"
+    },
+    "cc.ffitch.shottr": {
+      "updatedAt": 819792313.885364,
+      "bundleId": "cc.ffitch.shottr",
+      "createdAt": 819792313.885364,
+      "lastKnownName": "Shottr",
+      "strategy": {
+        "none": {}
+      },
+      "lastKnownPath": "/Applications/Shottr.app"
+    },
+    "com.github.wez.wezterm": {
+      "bundleId": "com.github.wez.wezterm",
+      "lastKnownName": "WezTerm",
+      "strategy": {
+        "followLast": {}
+      },
+      "createdAt": 1798116918.564234,
+      "updatedAt": 1798116918.564234,
+      "lastKnownPath": "/Applications/WezTerm.app"
+    },
+    "com.apple.Terminal": {
+      "bundleId": "com.apple.Terminal",
+      "lastKnownName": "终端",
+      "strategy": {
+        "followLast": {}
+      },
+      "createdAt": 1798116918.564234,
+      "updatedAt": 1798116918.564234,
+      "lastKnownPath": "/System/Applications/Utilities/Terminal.app"
+    }
+  }
+}

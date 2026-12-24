@@ -167,6 +167,51 @@ cp "$DOTFILES_DIR/typeswitch/app-rules.json" \
   ~/Library/Application\ Support/top.ygsgdbd.TypeSwitch/app-rules.json
 cp "$DOTFILES_DIR/typeswitch/fallback-rule.json" \
   ~/Library/Application\ Support/top.ygsgdbd.TypeSwitch/fallback-rule.json
+# Ghostty/WezTerm 用「记住上次切换」；nvim 进出插入模式由 macism 切 ABC
+# 开机启动 TypeSwitch（LaunchAgent + 登录项）
+mkdir -p "$HOME/Library/LaunchAgents"
+cat > "$HOME/Library/LaunchAgents/top.ygsgdbd.TypeSwitch.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>top.ygsgdbd.TypeSwitch</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Applications/TypeSwitch.app/Contents/MacOS/TypeSwitch</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<false/>
+</dict>
+</plist>
+PLIST
+launchctl bootout "gui/$(id -u)/top.ygsgdbd.TypeSwitch" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/top.ygsgdbd.TypeSwitch.plist" 2>/dev/null \
+  || launchctl load -w "$HOME/Library/LaunchAgents/top.ygsgdbd.TypeSwitch.plist" 2>/dev/null || true
+open -a TypeSwitch 2>/dev/null || true
+osascript -e 'tell application "System Events" to if (not (exists login item "TypeSwitch")) then make login item at end with properties {path:"/Applications/TypeSwitch.app", hidden:true}' 2>/dev/null || true
+# 卸掉 Input Source Pro，避免和 TypeSwitch 抢前台 App
+rm -rf "/Applications/Input Source Pro.app"
+brew uninstall --cask --force input-source-pro 2>/dev/null || true
+# nvim 切输入法
+if ! command -v macism >/dev/null 2>&1; then
+  mkdir -p "$HOME/.local/bin"
+  mac_arch="$(uname -m)"
+  case "$mac_arch" in
+    arm64) macism_bin="macism-arm64" ;;
+    *) macism_bin="macism-x86_64" ;;
+  esac
+  if curl -fL --connect-timeout 10 -m 60 -o "$HOME/.local/bin/macism" \
+    "https://github.com/laishulu/macism/releases/download/v3.1.1/${macism_bin}"; then
+    chmod +x "$HOME/.local/bin/macism"
+    echo "[ok] macism 已安装到 ~/.local/bin"
+  else
+    echo "[跳过] macism 下载失败"
+  fi
+fi
 
 # -----------------------------
 # Transmit macOS FTP/S3 文件传输客户端
