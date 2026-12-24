@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>KeyboardShortcuts_area</key>
+	<string>{"carbonKeyCode":19,"carbonModifiers":768}</string>
+	<key>KeyboardShortcuts_fullscreen</key>
+	<string>{"carbonModifiers":768,"carbonKeyCode":18}</string>
+	<key>KeyboardShortcuts_ocr</key>
+	<string>{"carbonModifiers":6400,"carbonKeyCode":31}</string>
+	<key>alwaysOnTop</key>
+	<false/>
+	<key>captureCursor</key>
+	<string>auto</string>
+	<key>colorFormat</key>
+	<string>HEX</string>
+	<key>customBackdropColor</key>
+	<string>#6080A0</string>
+	<key>customGradFrom</key>
+	<string>#221448</string>
+	<key>customGradTo</key>
+	<string>#919BD2</string>
+	<key>fullscreenScreenPicking</key>
+	<string>mouse</string>
+	<key>historyCap</key>
+	<integer>6</integer>
+	<key>historyEnabled</key>
+	<true/>
+	<key>notificationSafeTravel</key>
+	<false/>
+	<key>primaryOCRLang</key>
+	<string>en-US</string>
+	<key>printOrientation</key>
+	<string>auto</string>
+	<key>realPixels</key>
+	<false/>
+	<key>saveFormat</key>
+	<string>Auto</string>
+	<key>scrollingManualEnabled</key>
+	<false/>
+	<key>snappingMode</key>
+	<integer>2</integer>
+	<key>uploadMode</key>
+	<string>none</string>
+</dict>
+</plist>

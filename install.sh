@@ -49,3 +49,11 @@ brew install --cask lunar
 # -----------------------------
 brew install --cask rectangle
 defaults import com.knollsoft.Rectangle "$(dirname "$0")/rectangle/com.knollsoft.Rectangle.plist"
+# -----------------------------
+# Shottr macOS 截图与标注工具
+# -----------------------------
+brew install --cask shottr
+open -a Shottr
+sleep 1
+killall Shottr 2>/dev/null
+cp "$(dirname "$0")/shottr/cc.ffitch.shottr.plist" ~/Library/Containers/cc.ffitch.shottr/Data/Library/Preferences/cc.ffitch.shottr.plist
