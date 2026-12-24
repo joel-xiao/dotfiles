@@ -53,13 +53,15 @@ brew_formula z
 
 # -----------------------------
 # NVIM（配置仓库：git@github.com:joel-xiao/lazy-nvim.git）
+# 补全：lazy-nvim lua/plugins/cmp.lua（异步 LSP、精确排序、Vue 分区过滤）
 # -----------------------------
+NVIM_REPO="git@github.com:joel-xiao/lazy-nvim.git"
 # LazyVim 依赖：编辑器本体与命令行工具（rg/fd/lazygit/tree-sitter 等）
 brew_formula neovim lazygit tree-sitter ripgrep fd fzf bat
 if [ -d ~/.config/nvim/.git ]; then
-  git -C ~/.config/nvim pull --ff-only || echo "[跳过] lazy-nvim 更新失败"
+  git -C ~/.config/nvim pull --ff-only origin main || echo "[跳过] lazy-nvim 更新失败"
 else
-  git clone git@github.com:joel-xiao/lazy-nvim.git ~/.config/nvim \
+  git clone "$NVIM_REPO" ~/.config/nvim \
     || echo "[跳过] lazy-nvim 克隆失败（需 GitHub SSH key）"
 fi
 # 新机器首次使用：同步并安装插件（已有 lazy.nvim 时跳过）
