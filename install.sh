@@ -74,11 +74,6 @@ pipx ensurepath
 pipx install xlsx2csv || echo "[跳过] xlsx2csv 安装失败"
 
 # -----------------------------
-# Lunar macOS 系统的屏幕亮度 / 色温调节工具，支持根据环境光自动适配屏幕，也可手动精细化调整，适合需要优化屏幕显示效果的用户（如夜间护眼、匹配外接显示器等）。
-# -----------------------------
-brew_cask lunar
-
-# -----------------------------
 # Ghostty 终端配置
 # -----------------------------
 mkdir -p "$HOME/Library/Application Support/com.mitchellh.ghostty" ~/.config/ghostty
