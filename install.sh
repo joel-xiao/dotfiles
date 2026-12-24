@@ -54,6 +54,8 @@ brew_formula z
 # -----------------------------
 # NVIM（配置仓库：git@github.com:joel-xiao/lazy-nvim.git）
 # -----------------------------
+# LazyVim 依赖：编辑器本体与命令行工具（rg/fd/lazygit/tree-sitter 等）
+brew_formula neovim lazygit tree-sitter ripgrep fd fzf bat
 if [ -d ~/.config/nvim/.git ]; then
   git -C ~/.config/nvim pull --ff-only || echo "[跳过] lazy-nvim 更新失败"
 else
@@ -68,6 +70,11 @@ fi
 if [ -f ~/.local/share/nvim/lazy/blink.cmp/Cargo.toml ]; then
   cargo build --release --manifest-path ~/.local/share/nvim/lazy/blink.cmp/Cargo.toml \
     || echo "[跳过] blink.cmp 构建失败"
+fi
+# Mason 工具（按配置启用语言：Lua / Shell / Python / TS / Vue）
+if command -v nvim >/dev/null 2>&1; then
+  nvim --headless "+MasonInstall lua-language-server stylua shellcheck shfmt ruff pyright vtsls vue-language-server" +qa \
+    2>/dev/null || echo "[跳过] Mason 工具安装失败，可稍后在 nvim 内执行 :Mason"
 fi
 # Python Provider（用户级安装，避免 venv 随 Python 升级断链）
 python3 -m pip install --user pynvim || echo "[跳过] pynvim 安装失败"
