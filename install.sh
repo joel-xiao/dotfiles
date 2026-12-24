@@ -32,6 +32,12 @@ if [ ! -f ~/.cargo/config.toml ]; then
 fi
 # 撤销旧脚本写入的强制 SSH 映射：没有 GitHub SSH key 时会导致所有 HTTPS clone 失败
 git config --global --unset url."git@github.com:".insteadOf 2>/dev/null || true
+# 用户级 pip 安装目录加入 PATH
+USER_BIN="$(python3 -m site --user-base)/bin"
+case ":$PATH:" in
+  *":$USER_BIN:"*) ;;
+  *) export PATH="$USER_BIN:$PATH" ;;
+esac
 
 brew_formula() {
   # 显式 --formula，避免旧版 Homebrew 检查同名 cask 时解析新格式 cask API 缓存报错
@@ -75,7 +81,8 @@ gem install neovim || echo "[跳过] neovim gem 安装失败"
 # -----------------------------
 # Ranger
 # -----------------------------
-brew_formula ranger
+# Homebrew 版 ranger 的 venv 会在 python 升级后断链，且新版依赖需源码编译 OpenSSL，改用 PyPI 纯 Python 包
+python3 -m pip install --user ranger-fm || echo "[跳过] ranger-fm 安装失败，可稍后重试"
 chmod +x "$DOTFILES_DIR/ranger/scope.sh"
 
 # 显示图片相关预览工具（w3m 用于 HTML 预览，无需从 GitHub 源码编译）
@@ -165,11 +172,6 @@ brew_cask transmit
 # HTTPie 命令行 HTTP 客户端（Intel Mac 无 Homebrew bottle，走 TUNA PyPI 镜像）
 # -----------------------------
 python3 -m pip install --user httpie || echo "[跳过] httpie 安装失败，可稍后重试"
-USER_BIN="$(python3 -m site --user-base)/bin"
-case ":$PATH:" in
-  *":$USER_BIN:"*) ;;
-  *) export PATH="$USER_BIN:$PATH" ;;
-esac
 
 # -----------------------------
 # StackEdit 在线 Markdown 编辑器（无 macOS 原生安装包，打开网页版）
