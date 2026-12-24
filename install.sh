@@ -7,6 +7,18 @@ set -u
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # -----------------------------
+# 网络预检：剔除失效代理
+# -----------------------------
+# 本地代理（Clash / WorkBuddy 等）退出后环境变量会残留，导致 GitHub / ghcr 下载 SSL 失败
+if [ -n "${HTTPS_PROXY:-${https_proxy:-}}" ]; then
+  if ! curl -fL -m 8 -s -o /dev/null -r 0-100 \
+    "https://github.com/Homebrew/homebrew-core/raw/HEAD/README.md"; then
+    unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY all_proxy
+    echo "[网络] 检测到失效代理，已清除代理变量，改用直连与国内镜像"
+  fi
+fi
+
+# -----------------------------
 # 国内镜像源
 # -----------------------------
 export HOMEBREW_API_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles/api"
@@ -18,8 +30,8 @@ gem sources --add https://mirrors.tuna.tsinghua.edu.cn/rubygems/ \
 if [ ! -f ~/.cargo/config.toml ]; then
   cp "$DOTFILES_DIR/cargo/config.toml" ~/.cargo/config.toml
 fi
-# git 走 SSH，绕开 https://github.com 的国内不稳定问题
-git config --global url."git@github.com:".insteadOf "https://github.com/"
+# 撤销旧脚本写入的强制 SSH 映射：没有 GitHub SSH key 时会导致所有 HTTPS clone 失败
+git config --global --unset url."git@github.com:".insteadOf 2>/dev/null || true
 
 brew_formula() {
   # 显式 --formula，避免旧版 Homebrew 检查同名 cask 时解析新格式 cask API 缓存报错
@@ -27,7 +39,18 @@ brew_formula() {
 }
 
 brew_cask() {
-  brew install --cask "$1" || echo "[跳过] $1 下载失败（国内网络可能需要代理），可稍后重试：brew install --cask $1"
+  brew install --cask "$1" || echo "[跳过] $1 下载失败，可稍后重试：brew install --cask $1"
+}
+
+# GitHub Release 下载：直连优先，失败自动切国内可用镜像
+download_github() {
+  local url="$1" out="$2" mirror
+  for mirror in "" "https://gh-proxy.com/" "https://ghproxy.net/"; do
+    if curl -fL --connect-timeout 10 --retry 1 -m 90 -o "$out" "${mirror}${url}"; then
+      return 0
+    fi
+  done
+  return 1
 }
 
 # -----------------------------
@@ -65,8 +88,8 @@ brew_formula poppler mupdf odt2txt pandoc w3m lynx catdoc djvulibre
 brew_formula imagemagick exiftool mediainfo fonttools
 # 4. 代码与文本处理工具（语法高亮、JSON 格式化）
 brew_formula highlight bat pygments jq python3
-# 5. 特殊格式支持（Torrent、ePub 缩略图）
-brew_formula transmission-cli marianosimone/epub-thumbnailer/epub-thumbnailer
+# 5. 特殊格式支持（Torrent；ePub 预览由上方 pandoc 负责，无需第三方 tap）
+brew_formula transmission-cli
 
 # 如果 brew xlsx2csv 可以安装成功的使用 brew 而非 pipx
 brew_formula xlsx2csv
@@ -85,6 +108,18 @@ ln -sfn "$DOTFILES_DIR/ghostty/config.ghostty" ~/.config/ghostty/config.ghostty
 # Rectangle macOS 窗口管理工具
 # -----------------------------
 brew_cask rectangle
+if [ ! -d /Applications/Rectangle.app ]; then
+  echo "[兜底] 从 GitHub 镜像下载 Rectangle 官方 dmg 安装"
+  if download_github \
+    "https://github.com/rxhanson/Rectangle/releases/download/v2.0.7/Rectangle2.0.7.dmg" \
+    /tmp/Rectangle2.0.7.dmg; then
+    mkdir -p /tmp/rectangle-mnt
+    if hdiutil attach -quiet -nobrowse -mountpoint /tmp/rectangle-mnt /tmp/Rectangle2.0.7.dmg; then
+      cp -R /tmp/rectangle-mnt/Rectangle.app /Applications/ 2>/dev/null || true
+      hdiutil detach -quiet /tmp/rectangle-mnt 2>/dev/null || true
+    fi
+  fi
+fi
 if [ -d /Applications/Rectangle.app ]; then
   defaults import com.knollsoft.Rectangle "$DOTFILES_DIR/rectangle/com.knollsoft.Rectangle.plist"
 fi
@@ -107,8 +142,9 @@ fi
 TYPESWITCH_VERSION="0.10.3"
 TYPESWITCH_SHA="7460509a721972804990fd0182b7b3d443bc9c5fc53a515b7a92084b8aa53204"
 if [ ! -d /Applications/TypeSwitch.app ]; then
-  curl -fL -o /tmp/TypeSwitch-macOS-universal.zip \
+  download_github \
     "https://github.com/ygsgdbd/TypeSwitch/releases/download/v${TYPESWITCH_VERSION}/TypeSwitch-macOS-universal.zip" \
+    /tmp/TypeSwitch-macOS-universal.zip \
     && echo "$TYPESWITCH_SHA  /tmp/TypeSwitch-macOS-universal.zip" | shasum -a 256 -c - \
     && unzip -oq /tmp/TypeSwitch-macOS-universal.zip -d /Applications \
     && xattr -dr com.apple.quarantine /Applications/TypeSwitch.app \
