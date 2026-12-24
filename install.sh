@@ -99,3 +99,22 @@ if [ -d /Applications/Shottr.app ]; then
   cp "$DOTFILES_DIR/shottr/cc.ffitch.shottr.plist" \
     ~/Library/Containers/cc.ffitch.shottr/Data/Library/Preferences/cc.ffitch.shottr.plist
 fi
+
+# -----------------------------
+# TypeSwitch 按 App 自动切换输入法（第三方 cask 写死 Sonoma，直接装官方 Release）
+# -----------------------------
+TYPESWITCH_VERSION="0.10.3"
+TYPESWITCH_SHA="7460509a721972804990fd0182b7b3d443bc9c5fc53a515b7a92084b8aa53204"
+if [ ! -d /Applications/TypeSwitch.app ]; then
+  curl -fL -o /tmp/TypeSwitch-macOS-universal.zip \
+    "https://github.com/ygsgdbd/TypeSwitch/releases/download/v${TYPESWITCH_VERSION}/TypeSwitch-macOS-universal.zip" \
+    && echo "$TYPESWITCH_SHA  /tmp/TypeSwitch-macOS-universal.zip" | shasum -a 256 -c - \
+    && unzip -oq /tmp/TypeSwitch-macOS-universal.zip -d /Applications \
+    && xattr -dr com.apple.quarantine /Applications/TypeSwitch.app \
+    || echo "[跳过] TypeSwitch 下载或安装失败，可稍后重试"
+fi
+mkdir -p ~/Library/Application\ Support/top.ygsgdbd.TypeSwitch
+cp "$DOTFILES_DIR/typeswitch/app-rules.json" \
+  ~/Library/Application\ Support/top.ygsgdbd.TypeSwitch/app-rules.json
+cp "$DOTFILES_DIR/typeswitch/fallback-rule.json" \
+  ~/Library/Application\ Support/top.ygsgdbd.TypeSwitch/fallback-rule.json
