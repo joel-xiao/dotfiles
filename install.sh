@@ -65,16 +65,21 @@ download_github() {
 brew_formula z
 
 # -----------------------------
-# NVIM
+# NVIM（配置托管在独立的 lazy-nvim 仓库）
 # -----------------------------
-# blink.cmp
-cargo build --release --manifest-path ~/.local/share/nvim/lazy/blink.cmp/Cargo.toml \
-  || echo "[跳过] blink.cmp 构建失败"
-# Python Provider
-python3 -m venv ~/.venvs/myenv
-source ~/.venvs/myenv/bin/activate
-pip install pynvim || echo "[跳过] pynvim 安装失败"
-deactivate
+if [ -d ~/.config/nvim/.git ]; then
+  git -C ~/.config/nvim pull --ff-only || echo "[跳过] lazy-nvim 更新失败"
+else
+  git clone git@github.com:joel-xiao/lazy-nvim.git ~/.config/nvim \
+    || echo "[跳过] lazy-nvim 克隆失败（需 GitHub SSH key）"
+fi
+# blink.cmp Rust 模糊匹配（仅插件已安装时构建）
+if [ -f ~/.local/share/nvim/lazy/blink.cmp/Cargo.toml ]; then
+  cargo build --release --manifest-path ~/.local/share/nvim/lazy/blink.cmp/Cargo.toml \
+    || echo "[跳过] blink.cmp 构建失败"
+fi
+# Python Provider（用户级安装，避免 venv 随 Python 升级断链）
+python3 -m pip install --user pynvim || echo "[跳过] pynvim 安装失败"
 # Ruby
 gem install neovim || echo "[跳过] neovim gem 安装失败"
 
