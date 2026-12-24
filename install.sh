@@ -22,7 +22,8 @@ fi
 git config --global url."git@github.com:".insteadOf "https://github.com/"
 
 brew_formula() {
-  brew install "$@" || echo "[跳过] brew install $* 失败，可稍后重试"
+  # 显式 --formula，避免旧版 Homebrew 检查同名 cask 时解析新格式 cask API 缓存报错
+  brew install --formula "$@" || echo "[跳过] brew install $* 失败，可稍后重试"
 }
 
 brew_cask() {
@@ -118,3 +119,24 @@ cp "$DOTFILES_DIR/typeswitch/app-rules.json" \
   ~/Library/Application\ Support/top.ygsgdbd.TypeSwitch/app-rules.json
 cp "$DOTFILES_DIR/typeswitch/fallback-rule.json" \
   ~/Library/Application\ Support/top.ygsgdbd.TypeSwitch/fallback-rule.json
+
+# -----------------------------
+# Transmit macOS FTP/S3 文件传输客户端
+# -----------------------------
+brew_cask transmit
+
+# -----------------------------
+# HTTPie 命令行 HTTP 客户端（Intel Mac 无 Homebrew bottle，走 TUNA PyPI 镜像）
+# -----------------------------
+python3 -m pip install --user httpie || echo "[跳过] httpie 安装失败，可稍后重试"
+USER_BIN="$(python3 -m site --user-base)/bin"
+case ":$PATH:" in
+  *":$USER_BIN:"*) ;;
+  *) export PATH="$USER_BIN:$PATH" ;;
+esac
+
+# -----------------------------
+# StackEdit 在线 Markdown 编辑器（无 macOS 原生安装包，打开网页版）
+# -----------------------------
+echo "打开 StackEdit 网页版：https://stackedit.io/app#"
+open "https://stackedit.io/app#" || echo "[跳过] 无法打开浏览器"
