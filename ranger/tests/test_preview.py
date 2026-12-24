@@ -34,18 +34,26 @@ class GhosttyPreviewTest(unittest.TestCase):
         self.assertFalse(display.needs_late_init)
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "image.png"
-            Image.new("RGB", (32, 16), "red").save(path)
+            Image.frombytes("RGBA", (32, 16), os.urandom(32 * 16 * 4)).save(path)
             display.stdbout = io.BytesIO()
-            display.stdbin = io.BytesIO(b"\x1b_Gi=1;OK\x1b\\")
-            with patch("ranger.ext.img_display.temporarily_moved_cursor", return_value=contextlib.nullcontext()):
+            display.stdbin = None  # must never read from curses stdin
+            with patch.object(plugin, "temporarily_moved_cursor", return_value=contextlib.nullcontext()):
                 with patch("ranger.ext.img_display.NamedTemporaryFile", side_effect=AssertionError("no file transfer")):
-                    display.draw(str(path), 0, 0, 20, 10)
+                    with patch.dict(os.environ, {"TERM_PROGRAM": "ghostty"}):
+                        display.draw(str(path), 0, 0, 20, 10)
             command = display.stdbout.getvalue()
             self.assertIn(b"t=d", command)
-            self.assertIn(b"f=24", command)
+            self.assertIn(b"f=100", command)
+            self.assertIn(b"q=2", command)
+            self.assertIn(b"C=1", command)
             chunks = command.split(b"\x1b_G")[1:]
             payload = b"".join(chunk.split(b";", 1)[1].split(b"\x1b\\", 1)[0] for chunk in chunks)
-            self.assertEqual(len(base64.b64decode(payload)), 32 * 16 * 3)
+            with Image.open(io.BytesIO(base64.b64decode(payload))) as preview:
+                self.assertEqual(preview.size, (32, 16))
+                self.assertEqual(preview.format, "PNG")
+            with patch.dict(os.environ, {"TERM_PROGRAM": "ghostty"}):
+                display.quit()
+            self.assertEqual(display.image_id, 0)
 
     def test_missing_pixel_dimensions(self):
         display = self.initialize((24, 80, 0, 0))
@@ -71,7 +79,7 @@ class ScopeTest(unittest.TestCase):
         self.cache = self.directory / "cached image"
 
     def run_scope(self, path, enabled="True"):
-        return subprocess.run(["bash", str(ROOT / "scope.sh"), str(path), "80", "24", str(self.cache), enabled],
+        return subprocess.run([str(ROOT / "scope.sh"), str(path), "80", "24", str(self.cache), enabled],
                               capture_output=True, text=True, env={**os.environ, "TERM": "xterm-256color"})
 
     def test_png_and_jpeg(self):

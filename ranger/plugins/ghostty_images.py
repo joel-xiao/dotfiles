@@ -1,4 +1,6 @@
 """Adapt ranger 1.9.x's Kitty image backend to Ghostty without changing TERM."""
+import base64
+import io
 import fcntl
 import os
 import struct
@@ -10,6 +12,7 @@ from ranger.ext.img_display import (
     ImgDisplayUnsupportedException,
     KittyImageDisplayer,
     register_image_displayer,
+    temporarily_moved_cursor,
 )
 
 
@@ -39,3 +42,38 @@ class GhosttyKittyImageDisplayer(KittyImageDisplayer):
         self.pix_row = max(1, width // cols) if width and cols else 8
         self.pix_col = max(1, height // rows) if height and rows else 16
         self.needs_late_init = False
+
+    def draw(self, path, start_x, start_y, width, height):
+        if os.environ.get("TERM_PROGRAM") != "ghostty":
+            return super().draw(path, start_x, start_y, width, height)
+        if self.needs_late_init:
+            self._late_init()
+        if width <= 0 or height <= 0:
+            return
+        with self.backend.open(path) as original:
+            image = original.convert("RGBA")
+            image.thumbnail((max(1, width * self.pix_row), max(1, height * self.pix_col)))
+            payload = io.BytesIO()
+            image.save(payload, format="PNG")
+        self.image_id = 1
+        # q=2 suppresses replies: curses owns stdin, so never read protocol
+        # responses here. C=1 preserves cursor position and avoids scrolling.
+        command = {"a": "T", "t": "d", "f": 100, "i": self.image_id, "q": 2, "C": 1}
+        with temporarily_moved_cursor(int(start_y), int(start_x)):
+            for chunk in self._format_cmd_str(command, base64.b64encode(payload.getvalue())):
+                self.stdbout.write(chunk)
+            self.stdbout.flush()
+
+    def clear(self, start_x, start_y, width, height):
+        if os.environ.get("TERM_PROGRAM") != "ghostty":
+            return super().clear(start_x, start_y, width, height)
+        if self.image_id:
+            for chunk in self._format_cmd_str({"a": "d", "d": "I", "i": self.image_id, "q": 2}):
+                self.stdbout.write(chunk)
+            self.stdbout.flush()
+            self.image_id = 0
+
+    def quit(self):
+        if os.environ.get("TERM_PROGRAM") != "ghostty":
+            return super().quit()
+        self.clear(0, 0, 0, 0)
