@@ -91,8 +91,13 @@ fi
 # Ranger + 文件预览依赖
 # -----------------------------
 # Intel macOS 属 Homebrew Tier 3，ranger 依赖的 openssl 无 bottle，改用 PyPI 纯 Python 包
-python3 -m pip install --user ranger-fm || echo "[跳过] ranger-fm 安装失败，可稍后重试"
+python3 -m pip install --user ranger-fm "Pillow<14" || echo "[跳过] ranger-fm 安装失败，可稍后重试"
 chmod +x "$DOTFILES_DIR/ranger/scope.sh"
+# 配置与兼容插件一起部署，避免只装 ranger 却遗漏 Ghostty/SVG 支持。
+mkdir -p "$HOME/.config/ranger/plugins"
+ln -sfn "$DOTFILES_DIR/ranger/rc.conf" "$HOME/.config/ranger/rc.conf"
+ln -sfn "$DOTFILES_DIR/ranger/scope.sh" "$HOME/.config/ranger/scope.sh"
+ln -sfn "$DOTFILES_DIR/ranger/plugins/ghostty_images.py" "$HOME/.config/ranger/plugins/ghostty_images.py"
 # 仅保留 scope.sh 主力命令：atool/7z 压缩包、poppler PDF、pandoc 文档、w3m HTML、
 # exiftool/imagemagick 图片、mediainfo 音视频、highlight 文本高亮、jq JSON、xlsx2csv 表格
 # macOS 自带 bsdtar/python3/file，无需重复安装

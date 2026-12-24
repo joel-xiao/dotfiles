@@ -13,14 +13,14 @@ PV_IMAGE_ENABLED="${5}"   # 是否启用图片预览（True/False）
 FILE_EXTENSION="${FILE_PATH##*.}"
 FILE_EXTENSION_LOWER="$(printf "%s" "${FILE_EXTENSION}" | tr '[:upper:]' '[:lower:]')"
 
-## 系统检测与配置
-if [[ "$(uname -s)" == "Darwin" ]]; then
-    # macOS 系统配置
-    STAT_SIZE_CMD="stat -f '%z'"  # macOS 兼容的文件大小获取命令
-else
-    # Linux 系统配置
-    STAT_SIZE_CMD="stat --printf='%s'"  # Linux 兼容的文件大小获取命令
-fi
+## 不将命令和参数存进一个字符串：本脚本的 IFS 不按空格分词。
+file_size() {
+    if [[ "$(uname -s)" == "Darwin" ]]; then
+        stat -f '%z' -- "${FILE_PATH}"
+    else
+        stat --printf='%s' -- "${FILE_PATH}"
+    fi
+}
 
 ## 通用设置
 HIGHLIGHT_SIZE_MAX=262143 # 256KiB
@@ -105,13 +105,26 @@ handle_image() {
     local DEFAULT_SIZE="1920x1080"
     local mimetype="${1}"
     
+    # Pillow/终端图片协议不能直接解码 SVG，必须先光栅化成 PNG。
+    # 按扩展名兼容 file 将 SVG 识别成 XML/text 的情况。
+    if [[ "${mimetype}" == image/svg+xml || "${FILE_EXTENSION_LOWER}" == svg || "${FILE_EXTENSION_LOWER}" == svgz ]]; then
+        local svg_cache
+        svg_cache="$(mktemp "${IMAGE_CACHE_PATH}.XXXXXX")" || return
+        if magick -background none -density 144 "${FILE_PATH}[0]" \
+            -thumbnail "${DEFAULT_SIZE}>" "png:${svg_cache}"; then
+            mv -f -- "${svg_cache}" "${IMAGE_CACHE_PATH}" && exit 6
+        fi
+        rm -f -- "${svg_cache}"
+        return
+    fi
+
     case "${mimetype}" in
     ## 图片
     image/*)
         local orientation
-        orientation="$(identify -format '%[EXIF:Orientation]\n' -- "${FILE_PATH}")"
-        if [[ -n "$orientation" && "$orientation" != 1 ]]; then
-            convert -- "${FILE_PATH}" -auto-orient "${IMAGE_CACHE_PATH}" && exit 6
+        orientation="$(magick identify -quiet -format '%[orientation]' "${FILE_PATH}[0]")"
+        if [[ -n "$orientation" && "$orientation" != TopLeft && "$orientation" != Undefined ]]; then
+            magick "${FILE_PATH}[0]" -auto-orient "png:${IMAGE_CACHE_PATH}" && exit 6
         fi
         exit 7
         ;;
@@ -173,7 +186,7 @@ handle_mime() {
     ## 文本文件
     text/* | */xml)
         # 使用跨平台的文件大小检测命令
-        if [[ "$($STAT_SIZE_CMD -- "${FILE_PATH}")" -gt "${HIGHLIGHT_SIZE_MAX}" ]]; then
+        if [[ "$(file_size)" -gt "${HIGHLIGHT_SIZE_MAX}" ]]; then
             exit 2
         fi
         if [[ "$(tput colors)" -ge 256 ]]; then
