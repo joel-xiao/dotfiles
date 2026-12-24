@@ -1,0 +1,34 @@
+# Ghostty 配置，由 kitty/custom.conf 同步转换
+
+# Terminal
+term = xterm-256color
+
+# Window
+macos-titlebar-style = hidden
+window-padding-x = 3
+window-padding-y = 0
+
+# Transparency
+background-opacity = 0.85
+background-blur = 12
+
+# Theme
+background = #282c35
+foreground = #abb2bf
+split-divider-color = #00ff00
+
+# Fonts
+font-family = "JetBrainsMonoNL Nerd Font Propo"
+font-family-bold = "JetBrainsMonoNL Nerd Font Propo Bold"
+font-size = 14
+
+# Clipboard（对应 kitty: clipboard_control write-clipboard write-primary）
+clipboard-read = deny
+clipboard-write = allow
+
+# kitty 独有项，Ghostty 无对应配置：
+# allow_remote_control / listen_on / text_composition_strategy / cursor_beam_thickness
+# 背景图默认未启用，对应 kitty 中注释掉的 background_image
+# background-image = /Users/xiao/Documents/xiao/my-project/dotfiles/kiity/bg-monterey.png
+# background-image-fit = cover
+# background-image-opacity = 0.15
