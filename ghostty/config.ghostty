@@ -9,8 +9,13 @@ window-padding-x = 3
 window-padding-y = 0
 
 # Transparency
+# 只保留透明度，不开 blur：macOS 上每帧重算背景模糊会让输入/滚动时闪烁、掉帧（kitty 原本也只有透明度）
 background-opacity = 0.85
-background-blur = 12
+# 让 nvim 这类显式给每个单元格涂背景色的程序也跟随透明度，避免 shell（半透明）↔ nvim（不透明）切换时整屏闪一下
+background-opacity-cells = true
+
+# Cursor：Ghostty 默认会闪，方向键移动时光标反复闪；关掉
+cursor-style-blink = false
 
 # Theme
 background = #282c35
