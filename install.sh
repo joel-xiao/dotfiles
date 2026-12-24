@@ -25,8 +25,6 @@ export HOMEBREW_API_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottle
 export HOMEBREW_BOTTLE_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles"
 export HOMEBREW_NO_AUTO_UPDATE=1
 export PIP_INDEX_URL="https://pypi.tuna.tsinghua.edu.cn/simple"
-gem sources --add https://mirrors.tuna.tsinghua.edu.cn/rubygems/ \
-  --remove https://rubygems.org/ >/dev/null 2>&1 || true
 if [ ! -f ~/.cargo/config.toml ]; then
   cp "$DOTFILES_DIR/cargo/config.toml" ~/.cargo/config.toml
 fi
@@ -80,34 +78,17 @@ if [ -f ~/.local/share/nvim/lazy/blink.cmp/Cargo.toml ]; then
 fi
 # Python Provider（用户级安装，避免 venv 随 Python 升级断链）
 python3 -m pip install --user pynvim || echo "[跳过] pynvim 安装失败"
-# Ruby
-gem install neovim || echo "[跳过] neovim gem 安装失败"
 
 # -----------------------------
-# Ranger
+# Ranger + 文件预览依赖
 # -----------------------------
 # Homebrew 版 ranger 的 venv 会在 python 升级后断链，且新版依赖需源码编译 OpenSSL，改用 PyPI 纯 Python 包
 python3 -m pip install --user ranger-fm || echo "[跳过] ranger-fm 安装失败，可稍后重试"
 chmod +x "$DOTFILES_DIR/ranger/scope.sh"
-
-# 显示图片相关预览工具（w3m 用于 HTML 预览，无需从 GitHub 源码编译）
-brew_formula autoconf automake pkg-config imlib2 bdw-gc
-# 1. 压缩包预览工具
-brew_formula atool libarchive unrar p7zip
-# 2. 文档预览工具（PDF/Office/HTML 等）
-brew_formula poppler mupdf odt2txt pandoc w3m lynx catdoc djvulibre
-# 3. 媒体与图片工具（图片处理、元数据查看）
-brew_formula imagemagick exiftool mediainfo fonttools
-# 4. 代码与文本处理工具（语法高亮、JSON 格式化）
-brew_formula highlight bat pygments jq python3
-# 5. 特殊格式支持（Torrent；ePub 预览由上方 pandoc 负责，无需第三方 tap）
-brew_formula transmission-cli
-
-# 如果 brew xlsx2csv 可以安装成功的使用 brew 而非 pipx
-brew_formula xlsx2csv
-brew_formula pipx
-pipx ensurepath
-pipx install xlsx2csv || echo "[跳过] xlsx2csv 安装失败"
+# 仅保留 scope.sh 主力命令：atool/7z 压缩包、poppler PDF、pandoc 文档、w3m HTML、
+# exiftool/imagemagick 图片、mediainfo 音视频、highlight 文本高亮、jq JSON、xlsx2csv 表格
+# macOS 自带 bsdtar/python3/file，无需重复安装
+brew_formula atool p7zip poppler pandoc w3m exiftool imagemagick highlight jq mediainfo xlsx2csv
 
 # -----------------------------
 # Ghostty 终端配置
