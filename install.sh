@@ -44,3 +44,8 @@ pipx install xlsx2csv
 # Lunar macOS 系统的屏幕亮度 / 色温调节工具，支持根据环境光自动适配屏幕，也可手动精细化调整，适合需要优化屏幕显示效果的用户（如夜间护眼、匹配外接显示器等）。
 # -----------------------------
 brew install --cask lunar
+# -----------------------------
+# Rectangle macOS 窗口管理工具
+# -----------------------------
+brew install --cask rectangle
+defaults import com.knollsoft.Rectangle "$(dirname "$0")/rectangle/com.knollsoft.Rectangle.plist"
