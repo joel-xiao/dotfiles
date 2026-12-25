@@ -1,64 +1,82 @@
+# zsh 配置：由 dotfiles/zsh/zshrc 统一管理，~/.zshrc 软链指向此文件
+# 新机器先跑 ./install.sh 再开终端；所有可选项都做了存在性判断，缺工具不会报错
 
-source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# -----------------------------
+# 基础环境
+# -----------------------------
+export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 
-source /usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+# Homebrew 前缀（Intel: /usr/local，Apple Silicon: /opt/homebrew）
+if [ -d /opt/homebrew/share ]; then
+  _brew_prefix=/opt/homebrew
+else
+  _brew_prefix=/usr/local
+fi
 
-eval "$(starship init zsh)"
+# 补全缓存与 fpath（自定义补全目录存在才加）
+[ -d "$HOME/.zsh/completions" ] && fpath=("$HOME/.zsh/completions" $fpath)
+autoload -Uz compinit && compinit -C
 
+# zsh 插件（brew 安装，按文件存在判断）
+[ -f "$_brew_prefix/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ] &&
+  source "$_brew_prefix/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+[ -f "$_brew_prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ] &&
+  source "$_brew_prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 
-export PATH="/Users/xiao/.local/bin:$PATH"
+# 提示符
+command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 
-# rbenv 懒加载：首次调用 rbenv/ruby/gem/bundle 时再初始化
-_rbenv_lazy() {
-  unfunction rbenv ruby gem bundle 2>/dev/null || true
-  eval "$(rbenv init - --no-rehash)"
-  rbenv rehash
-}
-rbenv() { _rbenv_lazy; rbenv "$@"; }
-for _c in ruby gem bundle; do
-  functions[$_c]='_rbenv_lazy; command '$_c' "$@"'
-done
-unset _c
-
+# -----------------------------
+# 运行时懒加载（首次调用相关命令时才初始化，避免拖慢每次开窗口）
+# -----------------------------
+# rbenv：拦截 rbenv/ruby/gem/bundle，首次调用时初始化
+if command -v rbenv >/dev/null 2>&1; then
+  _rbenv_lazy() {
+    unfunction rbenv ruby gem bundle 2>/dev/null || true
+    eval "$(rbenv init - --no-rehash)"
+    rbenv rehash
+  }
+  rbenv() { _rbenv_lazy; rbenv "$@"; }
+  for _c in ruby gem bundle; do
+    functions[$_c]='_rbenv_lazy; command '$_c' "$@"'
+  done
+  unset _c
+fi
 
 # pnpm
-export PNPM_HOME="/Users/xiao/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
+if [ -d "$HOME/Library/pnpm" ]; then
+  export PNPM_HOME="$HOME/Library/pnpm"
+  case ":$PATH:" in
+    *":$PNPM_HOME:"*) ;;
+    *) export PATH="$PNPM_HOME:$PATH" ;;
+  esac
+fi
 
-# Added by Antigravity
-export PATH="/Users/xiao/.antigravity/antigravity/bin:$PATH"
+# 可选工具目录（未安装则跳过）
+for _dir in "$HOME/.antigravity/antigravity/bin" "$HOME/.antigravity-ide/antigravity-ide/bin" "$HOME/.mimocode/bin"; do
+  [ -d "$_dir" ] && export PATH="$_dir:$PATH"
+done
+unset _dir
 
-
+# -----------------------------
+# 密钥与环境变量（不进仓库；本机单独维护 ~/.config/secrets/env，权限 600）
+# -----------------------------
 [ -f "$HOME/.config/secrets/env" ] && source "$HOME/.config/secrets/env"
 
-# Added by Antigravity IDE
-export PATH="/Users/xiao/.antigravity-ide/antigravity-ide/bin:$PATH"
-
-# mimocode
-export PATH=/Users/xiao/.mimocode/bin:$PATH
-# Proxy settings
+# -----------------------------
+# 代理：仅当本地 socks5 端口存活时才启用，避免代理退出后请求挂起
+# -----------------------------
 unset http_proxy https_proxy
-# 仅在本地代理端口存活时启用 socks5，避免代理退出后网络请求挂起
 if nc -z -G 1 127.0.0.1 6153 >/dev/null 2>&1; then
   export all_proxy=socks5://127.0.0.1:6153
   export no_proxy=localhost,127.0.0.1,192.168.88.252,192.168.88.43,192.168.88.238
 fi
 
-# mglc 自动补全
-fpath=(/Users/xiao/.zsh/completions $fpath)
-autoload -Uz compinit && compinit -C
-
-# zoxide
-eval "$(zoxide init zsh)"
-
-# opencode
-export PATH=/Users/xiao/.opencode/bin:$PATH
-
-# 图片给终端 AI：把剪贴板 PNG 存盘并输出路径，绕过 Ctrl+V 剪贴板兼容问题
+# -----------------------------
+# 剪贴板图片给终端 AI（零依赖，仅用系统自带 osascript）
+# -----------------------------
+# imgclip [路径]：把剪贴板 PNG 存盘并打印路径，默认 ~/Pictures/ai-shot.png
 imgclip() {
   local out="${1:-$HOME/Pictures/ai-shot.png}"
   mkdir -p "${out:h}"
@@ -71,10 +89,12 @@ imgclip() {
   printf '%s\n' "$out"
 }
 
-# 一条命令：剪贴板图片存盘 + 把路径复制到剪贴板，在 AI 输入框 Cmd+V 即可
+# imgask [路径]：存盘 + 把路径复制到剪贴板，在 AI 输入框 Cmd+V 粘路径即可
 imgask() {
   local out
   out="$(imgclip "$1")" || return 1
   printf '%s' "$out" | pbcopy
   printf '已复制路径: %s\n' "$out"
 }
+
+unset _brew_prefix
