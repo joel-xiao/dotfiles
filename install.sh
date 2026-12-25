@@ -147,6 +147,12 @@ if [ -d /Applications/Shottr.app ]; then
 fi
 
 # -----------------------------
+# Claude Code mac 快捷键（Cmd 系）
+# -----------------------------
+mkdir -p "$HOME/.claude"
+cp "$DOTFILES_DIR/claude/keybindings.json" "$HOME/.claude/keybindings.json"
+
+# -----------------------------
 # TypeSwitch 按 App 自动切换输入法（官方 Release 最新版，第三方 cask 写死 Sonoma 不适用）
 # -----------------------------
 if [ ! -d /Applications/TypeSwitch.app ]; then
