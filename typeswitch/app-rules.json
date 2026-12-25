@@ -11,16 +11,6 @@
       },
       "lastKnownPath": "/Applications/Ghostty.app"
     },
-    "net.kovidgoyal.kitty": {
-      "bundleId": "net.kovidgoyal.kitty",
-      "createdAt": 819792096.066219,
-      "lastKnownPath": "/Applications/kitty.app",
-      "lastKnownName": "kitty",
-      "updatedAt": 1798116918.564234,
-      "strategy": {
-        "followLast": {}
-      }
-    },
     "com.tencent.Foxmail": {
       "updatedAt": 819809687.02337,
       "bundleId": "com.tencent.Foxmail",

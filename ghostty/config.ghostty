@@ -3,8 +3,8 @@
 # Terminal
 term = xterm-256color
 
-# Window
-macos-titlebar-style = hidden
+# Window：macOS 原生标签栏需要 tabs，hidden 会一并隐藏 tabs
+macos-titlebar-style = tabs
 window-padding-x = 3
 window-padding-y = 0
 
@@ -55,6 +55,18 @@ font-family-bold-italic = "JetBrainsMono Nerd Font Bold Italic"
 font-size = 13.5
 font-thicken = true
 font-thicken-strength = 1
+
+# Keybindings：补齐与 WezTerm 自定义键位的差异（其余默认已一致）
+keybind = super+w=close_tab:this
+keybind = super+alt+h=goto_split:left
+keybind = super+alt+j=goto_split:down
+keybind = super+alt+k=goto_split:up
+keybind = super+alt+l=goto_split:right
+keybind = super+shift+left=resize_split:left,5
+keybind = super+shift+right=resize_split:right,5
+keybind = super+shift+up=resize_split:up,5
+keybind = super+shift+down=resize_split:down,5
+keybind = super+shift+r=reload_config
 
 # Clipboard（对应 kitty: clipboard_control write-clipboard write-primary）
 clipboard-read = deny
