@@ -22,16 +22,17 @@ config.window_close_confirmation = "NeverPrompt"
 config.adjust_window_size_when_changing_font_size = false
 config.window_decorations = "RESIZE"
 config.check_for_updates = false
-config.use_fancy_tab_bar = false
-config.tab_bar_at_bottom = false
 config.send_composed_key_when_left_alt_is_pressed = true
 config.send_composed_key_when_right_alt_is_pressed = false
 config.font_size = 13.5
+config.font = wezterm.font("JetBrainsMono Nerd Font", { weight = "Bold" })
 -- config.font = wezterm.font("JetBrains Mono", { weight = "Bold" })
--- config.font = wezterm.font("JetBrainsMono Nerd Font", { weight = "Bold" })
-config.font = wezterm.font("JetBrainsMonoNL Nerd Font Propo", { weight = "Bold" })
+-- config.font = wezterm.font("JetBrainsMonoNL Nerd Font Propo", { weight = "Bold" })
 config.enable_tab_bar = false
-config.window_padding = { left = 3, right = 3, top = 0, bottom = 0 }
+config.window_padding = { left = 0, right = 0, top = 0, bottom = 0 }
+
+-- OpenGL 是 WezTerm 运行 Kitty 图形协议（图片预览）的前提，WebGpu 不支持
+config.front_end = "OpenGL"
 
 -- 背景图片
 local bg_path = is_windows and "C:/Users/xiao/.config/wezterm/dark-desert.jpg"
@@ -109,7 +110,7 @@ config.keys = {
 -- 鼠标绑定
 config.mouse_bindings = {
   { event = { Up = { streak = 1, button = 'Left' } }, mods = leader, action = act.OpenLinkAtMouseCursor },
-  { event = { Up = { streak = 1, button = 'Right' } }, mods = 'NONE', action = act.PasteFrom 'Clipboard' },
+  { event = { Up = { streak = 1, button = 'Right' } }, mods = leader, action = act.PasteFrom 'Clipboard' },
 }
 
 return config
