@@ -20,15 +20,15 @@ spec.loader.exec_module(plugin)
 
 
 class GhosttyPreviewTest(unittest.TestCase):
-    def initialize(self, geometry=(24, 80, 800, 480)):
+    def initialize(self, geometry=(24, 80, 800, 480), term_program="ghostty"):
         display = plugin.GhosttyKittyImageDisplayer()
-        with patch.dict(os.environ, {"TERM_PROGRAM": "ghostty", "TERM": "xterm-256color"}, clear=True):
+        with patch.dict(os.environ, {"TERM_PROGRAM": term_program, "TERM": "xterm-256color"}, clear=True):
             with patch.object(plugin.fcntl, "ioctl", return_value=struct.pack("HHHH", *geometry)):
                 display._late_init()
         return display
 
-    def test_ghostty_with_real_term_and_direct_transmission(self):
-        display = self.initialize()
+    def assert_direct_transmission(self, term_program):
+        display = self.initialize(term_program=term_program)
         self.assertTrue(display.stream)
         self.assertEqual((display.pix_row, display.pix_col), (10, 20))
         self.assertFalse(display.needs_late_init)
@@ -39,7 +39,7 @@ class GhosttyPreviewTest(unittest.TestCase):
             display.stdbin = None  # must never read from curses stdin
             with patch.object(plugin, "temporarily_moved_cursor", return_value=contextlib.nullcontext()):
                 with patch("ranger.ext.img_display.NamedTemporaryFile", side_effect=AssertionError("no file transfer")):
-                    with patch.dict(os.environ, {"TERM_PROGRAM": "ghostty"}):
+                    with patch.dict(os.environ, {"TERM_PROGRAM": term_program}):
                         display.draw(str(path), 0, 0, 20, 10)
             command = display.stdbout.getvalue()
             self.assertIn(b"t=d", command)
@@ -51,9 +51,15 @@ class GhosttyPreviewTest(unittest.TestCase):
             with Image.open(io.BytesIO(base64.b64decode(payload))) as preview:
                 self.assertEqual(preview.size, (32, 16))
                 self.assertEqual(preview.format, "PNG")
-            with patch.dict(os.environ, {"TERM_PROGRAM": "ghostty"}):
+            with patch.dict(os.environ, {"TERM_PROGRAM": term_program}):
                 display.quit()
             self.assertEqual(display.image_id, 0)
+
+    def test_ghostty_with_real_term_and_direct_transmission(self):
+        self.assert_direct_transmission("ghostty")
+
+    def test_wezterm_with_real_term_and_direct_transmission(self):
+        self.assert_direct_transmission("WezTerm")
 
     def test_missing_pixel_dimensions(self):
         display = self.initialize((24, 80, 0, 0))
@@ -66,9 +72,11 @@ class GhosttyPreviewTest(unittest.TestCase):
                 original.assert_called_once()
 
     def test_tmux_fails_explicitly(self):
-        with patch.dict(os.environ, {"TERM_PROGRAM": "ghostty", "TMUX": "session"}, clear=True):
-            with self.assertRaises(plugin.ImgDisplayUnsupportedException):
-                plugin.GhosttyKittyImageDisplayer()._late_init()
+        for term_program in ("ghostty", "WezTerm"):
+            with self.subTest(term_program=term_program):
+                with patch.dict(os.environ, {"TERM_PROGRAM": term_program, "TMUX": "session"}, clear=True):
+                    with self.assertRaises(plugin.ImgDisplayUnsupportedException):
+                        plugin.GhosttyKittyImageDisplayer()._late_init()
 
 
 class ScopeTest(unittest.TestCase):

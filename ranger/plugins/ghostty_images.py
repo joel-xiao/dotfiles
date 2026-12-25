@@ -1,4 +1,4 @@
-"""Adapt ranger 1.9.x's Kitty image backend to Ghostty without changing TERM."""
+"""Adapt ranger 1.9.x's Kitty image backend to Ghostty/WezTerm without changing TERM."""
 import base64
 import io
 import fcntl
@@ -15,15 +15,23 @@ from ranger.ext.img_display import (
     temporarily_moved_cursor,
 )
 
+# Both set TERM=xterm-256color and speak the Kitty graphics protocol,
+# so ranger's stock backend (which requires 'kitty' in TERM) refuses them.
+DIRECT_TERMINALS = ("ghostty", "wezterm")
+
+
+def _direct_transmission():
+    return os.environ.get("TERM_PROGRAM", "").lower() in DIRECT_TERMINALS
+
 
 @register_image_displayer("kitty")
 class GhosttyKittyImageDisplayer(KittyImageDisplayer):
     def _late_init(self):
-        if os.environ.get("TERM_PROGRAM") != "ghostty":
+        if not _direct_transmission():
             return super()._late_init()
         if os.environ.get("TMUX") or os.environ.get("STY"):
             raise ImgDisplayUnsupportedException(
-                "Ghostty image previews: run ranger outside tmux/screen"
+                "Kitty image previews: run ranger outside tmux/screen"
             )
         try:
             from PIL import Image
@@ -32,7 +40,7 @@ class GhosttyKittyImageDisplayer(KittyImageDisplayer):
                 "Install Pillow with the Python interpreter used by ranger"
             ) from exc
         self.backend = Image
-        # Direct transmission avoids Ghostty's temporary-file name restrictions,
+        # Direct transmission avoids temporary-file transfer issues,
         # and skips ranger's Kitty-only TERM check and blocking capability probe.
         self.stream = True
         rows, cols, width, height = struct.unpack(
@@ -44,7 +52,7 @@ class GhosttyKittyImageDisplayer(KittyImageDisplayer):
         self.needs_late_init = False
 
     def draw(self, path, start_x, start_y, width, height):
-        if os.environ.get("TERM_PROGRAM") != "ghostty":
+        if not _direct_transmission():
             return super().draw(path, start_x, start_y, width, height)
         if self.needs_late_init:
             self._late_init()
@@ -65,7 +73,7 @@ class GhosttyKittyImageDisplayer(KittyImageDisplayer):
             self.stdbout.flush()
 
     def clear(self, start_x, start_y, width, height):
-        if os.environ.get("TERM_PROGRAM") != "ghostty":
+        if not _direct_transmission():
             return super().clear(start_x, start_y, width, height)
         if self.image_id:
             for chunk in self._format_cmd_str({"a": "d", "d": "I", "i": self.image_id, "q": 2}):
@@ -74,6 +82,6 @@ class GhosttyKittyImageDisplayer(KittyImageDisplayer):
             self.image_id = 0
 
     def quit(self):
-        if os.environ.get("TERM_PROGRAM") != "ghostty":
+        if not _direct_transmission():
             return super().quit()
         self.clear(0, 0, 0, 0)
