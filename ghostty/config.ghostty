@@ -56,7 +56,13 @@ font-size = 13.5
 font-thicken = true
 font-thicken-strength = 1
 
-# Keybindings：补齐与 WezTerm 自定义键位的差异（其余默认已一致）
+# Keybindings：mac 主修饰键统一 CMD，清除默认 ctrl+tab 残留（切标签用 CMD+SHIFT+[ / ]）
+keybind = ctrl+tab=unbind
+keybind = ctrl+shift+tab=unbind
+keybind = super+shift+[=previous_tab
+keybind = super+shift+]=next_tab
+# 图片贴给终端 AI：Cmd+I 发送 Ctrl+V 字节（0x16）给 TUI，保留 Cmd+V 文本粘贴
+keybind = super+i=text:\x16
 keybind = super+w=close_tab:this
 keybind = super+alt+h=goto_split:left
 keybind = super+alt+j=goto_split:down

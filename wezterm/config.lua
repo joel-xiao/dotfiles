@@ -2,9 +2,10 @@ local wezterm = require("wezterm")
 local act = wezterm.action
 local config = wezterm.config_builder and wezterm.config_builder() or {}
 
--- 判断平台
+-- 判断平台：mac 主修饰键用 CMD，其余系统（Windows/Linux）统一用 CTRL
 local is_windows = wezterm.target_triple:find("windows")
-local leader = is_windows and "CTRL" or "CMD"
+local is_mac = wezterm.target_triple:find("apple")
+local leader = is_mac and "CMD" or "CTRL"
 
 -- 默认终端
 if is_windows then 
@@ -61,8 +62,8 @@ config.keys = {
   { key = '3', mods = leader, action = act.ActivateTab(2) },
   { key = '4', mods = leader, action = act.ActivateTab(3) },
   { key = '5', mods = leader, action = act.ActivateTab(4) },
-  { key = 'LeftArrow', mods = 'CTRL|SHIFT', action = act.ActivateTabRelative(-1) },
-  { key = 'RightArrow', mods = 'CTRL|SHIFT', action = act.ActivateTabRelative(1) },
+  { key = '[', mods = leader.."|SHIFT", action = act.ActivateTabRelative(-1) },
+  { key = ']', mods = leader.."|SHIFT", action = act.ActivateTabRelative(1) },
 
   -- 窗口管理
   { key = 'm', mods = leader, action = act.Hide },
@@ -96,9 +97,9 @@ config.keys = {
   -- 搜索
   { key = 'f', mods = leader, action = act.Search{ CaseSensitiveString = '' } },
 
-  -- 滚动历史
-  { key = 'UpArrow', mods = 'OPT', action = act.ScrollByPage(-0.5) },
-  { key = 'DownArrow', mods = 'OPT', action = act.ScrollByPage(0.5) },
+  -- 滚动历史（ALT 跨平台，mac 上即 Option）
+  { key = 'UpArrow', mods = 'ALT', action = act.ScrollByPage(-0.5) },
+  { key = 'DownArrow', mods = 'ALT', action = act.ScrollByPage(0.5) },
   { key = 'PageUp', mods = leader, action = act.ScrollByPage(-1) },
   { key = 'PageDown', mods = leader, action = act.ScrollByPage(1) },
 
@@ -106,6 +107,14 @@ config.keys = {
   { key = 's', mods = leader.."|SHIFT", action = act.ShowLauncherArgs{ flags = 'FUZZY|WORKSPACES' } },
   { key = 'r', mods = leader.."|SHIFT", action = act.ReloadConfiguration },
 }
+
+-- mac 图片贴给终端 AI：Cmd+I 发送 Ctrl+V 字节给 TUI，保留 Cmd+V 文本粘贴
+if is_mac then
+  table.insert(config.keys, {
+    key = 'i', mods = 'CMD',
+    action = act.SendKey{ key = 'v', mods = 'CTRL' },
+  })
+end
 
 -- 鼠标绑定
 config.mouse_bindings = {
