@@ -47,10 +47,14 @@ palette = 15=#ffffff
 # background-image-fit = cover
 # background-image-opacity = 0.15
 
-# Fonts
-font-family = "JetBrainsMonoNL Nerd Font Propo"
-font-family-bold = "JetBrainsMonoNL Nerd Font Propo Bold"
-font-size = 14
+# Fonts：对齐 WezTerm（同一字体族与字号，描边增粗匹配其全局 Bold 观感）
+font-family = "JetBrainsMono Nerd Font"
+font-family-bold = "JetBrainsMono Nerd Font Bold"
+font-family-italic = "JetBrainsMono Nerd Font Italic"
+font-family-bold-italic = "JetBrainsMono Nerd Font Bold Italic"
+font-size = 13.5
+font-thicken = true
+font-thicken-strength = 1
 
 # Clipboard（对应 kitty: clipboard_control write-clipboard write-primary）
 clipboard-read = deny
