@@ -1,4 +1,4 @@
-# Ghostty 配置，由 kitty/custom.conf 同步转换
+# Ghostty 配置；配色对齐 WezTerm 当前生效的 Builtin Dark
 
 # Terminal
 term = xterm-256color
@@ -16,10 +16,36 @@ background-opacity-cells = false
 # Cursor：Ghostty 默认会闪，方向键移动时光标反复闪；关掉
 cursor-style-blink = false
 
-# Theme
-background = #282c35
-foreground = #abb2bf
-split-divider-color = #00ff00
+# Theme：与 WezTerm 默认 Builtin Dark 完全一致
+background = #000000
+foreground = #bbbbbb
+cursor-color = #bbbbbb
+cursor-text = #ffffff
+selection-background = #b5d5ff
+selection-foreground = #000000
+
+palette = 0=#000000
+palette = 1=#bb0000
+palette = 2=#00bb00
+palette = 3=#bbbb00
+palette = 4=#0000bb
+palette = 5=#bb00bb
+palette = 6=#00bbbb
+palette = 7=#bbbbbb
+palette = 8=#555555
+palette = 9=#ff5555
+palette = 10=#55ff55
+palette = 11=#ffff55
+palette = 12=#5555ff
+palette = 13=#ff55ff
+palette = 14=#55ffff
+palette = 15=#ffffff
+
+# 若要完全复刻 WezTerm 的暗色沙漠背景图，取消下面三行注释
+# WezTerm 侧是图片 brightness 0.25 + 55% 黑罩，Ghostty 用 opacity 近似
+# background-image = /Users/xiao/.config/wezterm/dark-desert.jpg
+# background-image-fit = cover
+# background-image-opacity = 0.15
 
 # Fonts
 font-family = "JetBrainsMonoNL Nerd Font Propo"
