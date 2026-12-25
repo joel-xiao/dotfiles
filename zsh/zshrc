@@ -1,0 +1,80 @@
+
+source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+source /usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+eval "$(starship init zsh)"
+
+
+export PATH="/Users/xiao/.local/bin:$PATH"
+
+# rbenv 懒加载：首次调用 rbenv/ruby/gem/bundle 时再初始化
+_rbenv_lazy() {
+  unfunction rbenv ruby gem bundle 2>/dev/null || true
+  eval "$(rbenv init - --no-rehash)"
+  rbenv rehash
+}
+rbenv() { _rbenv_lazy; rbenv "$@"; }
+for _c in ruby gem bundle; do
+  functions[$_c]='_rbenv_lazy; command '$_c' "$@"'
+done
+unset _c
+
+
+# pnpm
+export PNPM_HOME="/Users/xiao/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
+
+# Added by Antigravity
+export PATH="/Users/xiao/.antigravity/antigravity/bin:$PATH"
+
+
+[ -f "$HOME/.config/secrets/env" ] && source "$HOME/.config/secrets/env"
+
+# Added by Antigravity IDE
+export PATH="/Users/xiao/.antigravity-ide/antigravity-ide/bin:$PATH"
+
+# mimocode
+export PATH=/Users/xiao/.mimocode/bin:$PATH
+# Proxy settings
+unset http_proxy https_proxy
+# 仅在本地代理端口存活时启用 socks5，避免代理退出后网络请求挂起
+if nc -z -G 1 127.0.0.1 6153 >/dev/null 2>&1; then
+  export all_proxy=socks5://127.0.0.1:6153
+  export no_proxy=localhost,127.0.0.1,192.168.88.252,192.168.88.43,192.168.88.238
+fi
+
+# mglc 自动补全
+fpath=(/Users/xiao/.zsh/completions $fpath)
+autoload -Uz compinit && compinit -C
+
+# zoxide
+eval "$(zoxide init zsh)"
+
+# opencode
+export PATH=/Users/xiao/.opencode/bin:$PATH
+
+# 图片给终端 AI：把剪贴板 PNG 存盘并输出路径，绕过 Ctrl+V 剪贴板兼容问题
+imgclip() {
+  local out="${1:-$HOME/Pictures/ai-shot.png}"
+  mkdir -p "${out:h}"
+  osascript -e 'set d to the clipboard as «class PNGf»' \
+            -e 'set fp to open for access POSIX file "'"$out"'" with write permission' \
+            -e 'set eof fp to 0' -e 'write d to fp' -e 'close access fp' >/dev/null || {
+    echo "剪贴板里没有图片" >&2
+    return 1
+  }
+  printf '%s\n' "$out"
+}
+
+# 一条命令：剪贴板图片存盘 + 把路径复制到剪贴板，在 AI 输入框 Cmd+V 即可
+imgask() {
+  local out
+  out="$(imgclip "$1")" || return 1
+  printf '%s' "$out" | pbcopy
+  printf '已复制路径: %s\n' "$out"
+}

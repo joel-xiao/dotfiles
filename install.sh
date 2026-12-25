@@ -54,15 +54,9 @@ if command -v zoxide >/dev/null 2>&1 && [ -f "$HOME/.z" ]; then
   zoxide import --from z --merge "$HOME/.z" >/dev/null 2>&1 \
     || echo "[跳过] 从 ~/.z 导入 zoxide 历史失败"
 fi
-ZSHRC="$HOME/.zshrc"
-touch "$ZSHRC"
-# 去掉旧 z.sh，避免和 zoxide 抢 z 命令
-if grep -q 'profile.d/z.sh' "$ZSHRC" 2>/dev/null; then
-  sed -i '' '/profile.d\/z.sh/d' "$ZSHRC"
-fi
-if ! grep -q 'zoxide init zsh' "$ZSHRC" 2>/dev/null; then
-  printf '\n# zoxide\neval "$(zoxide init zsh)"\n' >> "$ZSHRC"
-fi
+# zsh 配置由仓库统一管理（含 zoxide init、rbenv 懒加载、imgclip/imgask、条件代理）
+# 部署方式：软链，本机与仓库保持同一份文件
+ln -sfn "$DOTFILES_DIR/zsh/zshrc" "$HOME/.zshrc"
 if brew list --formula z >/dev/null 2>&1; then
   brew uninstall z || echo "[跳过] 卸载 rupa/z 失败"
 fi
