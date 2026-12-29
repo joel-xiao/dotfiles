@@ -1,12 +1,14 @@
-# Ghostty 配置；配色对齐 WezTerm 当前生效的 Builtin Dark
+# Ghostty 配置；与 Neovim / ranger 共用 TokyoNight Moon
 
 # Terminal
 term = xterm-256color
 
 # Window：macOS 原生标签栏需要 tabs，hidden 会一并隐藏 tabs
 macos-titlebar-style = tabs
-window-padding-x = 3
-window-padding-y = 0
+window-padding-x = 12
+window-padding-y = 8
+window-padding-balance = true
+window-theme = dark
 
 # 不透明背景减少 macOS WindowServer 的透明合成开销。
 # 修改透明度后需完全退出并重启 Ghostty。
@@ -15,46 +17,46 @@ background-opacity-cells = false
 
 # Cursor：Ghostty 默认会闪，方向键移动时光标反复闪；关掉
 cursor-style-blink = false
+cursor-style = bar
+mouse-hide-while-typing = true
 
-# Theme：与 WezTerm 默认 Builtin Dark 完全一致
-background = #000000
-foreground = #bbbbbb
-cursor-color = #bbbbbb
-cursor-text = #ffffff
-selection-background = #b5d5ff
-selection-foreground = #000000
+# 分屏保持统一底色，用 Moon 蓝色标明边界。
+unfocused-split-opacity = 1
+split-divider-color = #589ed7
 
-palette = 0=#000000
-palette = 1=#bb0000
-palette = 2=#00bb00
-palette = 3=#bbbb00
-palette = 4=#0000bb
-palette = 5=#bb00bb
-palette = 6=#00bbbb
-palette = 7=#bbbbbb
-palette = 8=#555555
-palette = 9=#ff5555
-palette = 10=#55ff55
-palette = 11=#ffff55
-palette = 12=#5555ff
-palette = 13=#ff55ff
-palette = 14=#55ffff
-palette = 15=#ffffff
+# Theme：Neovim Normal 背景 #222436；ranger 的 default 色继承这里。
+palette = 0=#1b1d2b
+palette = 1=#ff757f
+palette = 2=#c3e88d
+palette = 3=#ffc777
+palette = 4=#82aaff
+palette = 5=#c099ff
+palette = 6=#86e1fc
+palette = 7=#828bb8
+palette = 8=#444a73
+palette = 9=#ff8d94
+palette = 10=#c7fb6d
+palette = 11=#ffd8ab
+palette = 12=#9ab8ff
+palette = 13=#caabff
+palette = 14=#b2ebff
+palette = 15=#c8d3f5
 
-# 若要完全复刻 WezTerm 的暗色沙漠背景图，取消下面三行注释
-# WezTerm 侧是图片 brightness 0.25 + 55% 黑罩，Ghostty 用 opacity 近似
-# background-image = /Users/xiao/.config/wezterm/dark-desert.jpg
-# background-image-fit = cover
-# background-image-opacity = 0.15
+background = #222436
+foreground = #c8d3f5
+cursor-color = #82aaff
+selection-background = #2d3f76
+selection-foreground = #c8d3f5
+cursor-text = #222436
 
-# Fonts：对齐 WezTerm（同一字体族与字号，描边增粗匹配其全局 Bold 观感）
+# Fonts：正文使用常规字重，粗体仅用于强调；增加少量行距。
 font-family = "JetBrainsMono Nerd Font"
 font-family-bold = "JetBrainsMono Nerd Font Bold"
 font-family-italic = "JetBrainsMono Nerd Font Italic"
 font-family-bold-italic = "JetBrainsMono Nerd Font Bold Italic"
-font-size = 13.5
-font-thicken = true
-font-thicken-strength = 1
+font-size = 14
+font-thicken = false
+adjust-cell-height = 8%
 
 # Keybindings：mac 主修饰键统一 CMD，清除默认 ctrl+tab 残留（切标签用 CMD+SHIFT+[ / ]）
 keybind = ctrl+tab=unbind
@@ -73,6 +75,10 @@ keybind = super+shift+right=resize_split:right,5
 keybind = super+shift+up=resize_split:up,5
 keybind = super+shift+down=resize_split:down,5
 keybind = super+shift+r=reload_config
+# 命令面板与上/下一条命令（使用 Ghostty 现有 shell integration）。
+keybind = super+shift+p=toggle_command_palette
+keybind = super+up=jump_to_prompt:-1
+keybind = super+down=jump_to_prompt:1
 
 # Clipboard（对应 kitty: clipboard_control write-clipboard write-primary）
 clipboard-read = deny
@@ -80,7 +86,3 @@ clipboard-write = allow
 
 # kitty 独有项，Ghostty 无对应配置：
 # allow_remote_control / listen_on / text_composition_strategy / cursor_beam_thickness
-# 背景图默认未启用，对应 kitty 中注释掉的 background_image
-# background-image = /Users/xiao/Documents/xiao/my-project/dotfiles/kiity/bg-monterey.png
-# background-image-fit = cover
-# background-image-opacity = 0.15

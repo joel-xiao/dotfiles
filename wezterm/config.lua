@@ -30,18 +30,26 @@ config.font = wezterm.font("JetBrainsMono Nerd Font", { weight = "Bold" })
 -- config.font = wezterm.font("JetBrains Mono", { weight = "Bold" })
 -- config.font = wezterm.font("JetBrainsMonoNL Nerd Font Propo", { weight = "Bold" })
 config.enable_tab_bar = false
-config.window_padding = { left = 0, right = 0, top = 0, bottom = 0 }
+config.window_padding = { left = 8, right = 8, top = 4, bottom = 4 }
 
 -- OpenGL 是 WezTerm 运行 Kitty 图形协议（图片预览）的前提，WebGpu 不支持
 config.front_end = "OpenGL"
 
--- 背景图片
-local bg_path = is_windows and "C:/Users/xiao/.config/wezterm/dark-desert.jpg"
-                                or "/Users/" .. os.getenv("USER") .. "/.config/wezterm/dark-desert.jpg"
-config.background = {
-  { source = { File = bg_path }, hsb = { hue = 1.0, saturation = 1.02, brightness = 0.25 } },
-  { source = { Color = "#000" }, width = "100%", height = "100%", opacity = 0.55 },
+-- 与 Neovim / Ghostty 共用 TokyoNight Moon，纯色背景避免 ranger 透出图片。
+config.colors = {
+  foreground = "#c8d3f5",
+  background = "#222436",
+  cursor_bg = "#c8d3f5",
+  cursor_border = "#c8d3f5",
+  cursor_fg = "#222436",
+  selection_bg = "#2d3f76",
+  selection_fg = "#c8d3f5",
+  split = "#444a73",
+  ansi = { "#1b1d2b", "#ff757f", "#c3e88d", "#ffc777", "#82aaff", "#c099ff", "#86e1fc", "#828bb8" },
+  brights = { "#444a73", "#ff8d94", "#c7fb6d", "#ffd8ab", "#9ab8ff", "#caabff", "#b2ebff", "#c8d3f5" },
 }
+config.window_background_opacity = 1.0
+config.text_background_opacity = 1.0
 
 -- 超链接规则
 config.hyperlink_rules = {

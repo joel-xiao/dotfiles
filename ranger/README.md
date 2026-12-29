@@ -45,3 +45,20 @@ JSON、HTML 直接显示源码；超过 256KiB 或渲染失败时回退为原文
 `colorschemes/tokyonight.py` 的统一 Moon 色系。
 
 修改后需退出并重新启动 ranger，以加载配色并清除旧预览缓存。
+
+## 统一背景与界面
+
+Ghostty、WezTerm 和 Neovim 使用 TokyoNight Moon：背景 `#222436`，
+前景 `#c8d3f5`。ranger 的默认背景直接继承终端；其目录、图标、选中行
+和状态栏改用共享的 ANSI 16 色调色板，避免旧的固定色号偏色。
+WezTerm 改用不透明纯色背景，不再叠加沙漠图片。终端保留少量内边距。
+这些终端配色也会应用于 shell 和其它使用默认终端颜色的程序。
+
+`plugins/moon_icons.py` 为目录及常见文件类型显示 Nerd Font 图标，
+沿用当前的 JetBrainsMono Nerd Font，不调用外部工具。
+`default_linemode moon_icons` 启用该显示方式；临时恢复无图标列表可执行
+`:linemode filename`。状态栏保留文件信息，隐藏剩余磁盘空间等冗余信息。
+
+退出 ranger 后，在 Ghostty 按 `Cmd+Shift+R`，在 WezTerm 按 `Cmd+Shift+R`
+重新加载终端配置，再启动 ranger。Neovim 沿用独立 `lazy-nvim` 仓库
+中的原有主题与界面设置，不覆盖其高亮或组件样式。

@@ -186,6 +186,7 @@ link_file "$DOTFILES_DIR/ranger/nvim-preview.lua" "$HOME/.config/ranger/nvim-pre
 link_file "$DOTFILES_DIR/ranger/colorschemes/tokyonight.py" "$HOME/.config/ranger/colorschemes/tokyonight.py"
 link_file "$DOTFILES_DIR/ranger/rifle.conf" "$HOME/.config/ranger/rifle.conf"
 link_file "$DOTFILES_DIR/ranger/plugins/ghostty_images.py" "$HOME/.config/ranger/plugins/ghostty_images.py"
+link_file "$DOTFILES_DIR/ranger/plugins/moon_icons.py" "$HOME/.config/ranger/plugins/moon_icons.py"
 
 # -----------------------------
 # 终端 AI 工具（官方安装器，不走 brew：cask/formula 在 Intel Mac 上分别有沙盒与无 bottle 问题）
