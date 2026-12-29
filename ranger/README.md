@@ -25,3 +25,23 @@ bash -n ranger/scope.sh install.sh
 测试覆盖普通 PNG/JPEG、EXIF 旋转、SVG 转 PNG、含空格路径、Ghostty/WezTerm 直接传输、
 终端像素尺寸缺失、其它终端后端及 tmux 拒绝提示。协议测试无需任何终端回复，
 最终窗口显示效果需要在 Ghostty 或 WezTerm 中查看。
+
+## Neovim 代码预览与配色
+
+文本预览通过 `nvim-preview.lua` 调用本机 Neovim，复用已安装的 Treesitter
+解析器、查询和 TokyoNight Moon 主题；没有解析器时使用 Neovim syntax。
+不启动完整 LazyVim、LSP 或用户自动命令，不执行项目配置，不改写文件。
+主题需要位于标准 Neovim 数据目录的 `lazy/tokyonight.nvim`。
+预览使用独立的 Moon 配置；以后修改个人 Neovim 主题或自定义 highlight 时，
+需要同步此脚本。它不是完整编辑器 UI，也不包含 LSP 语义着色。
+
+ranger 1.9.x 的 ANSI 解析仅支持 256 色，因此 RGB 会映射为最接近的 256 色。
+JSON、HTML 直接显示源码；超过 256KiB 或渲染失败时回退为原文。
+预览按完整文件缓存，每次未命中缓存需启动一个精简 Neovim 进程。
+
+`e` / `E` / `F4` 使用真实 Neovim 编辑当前文本文件，载入完整个人配置。
+`:wq` 保存退出、`:q` 退出后回到 ranger。右侧预览栏仍然是只读的，
+并未嵌入可交互的 Neovim。目录列表、选中行、边框和状态栏使用
+`colorschemes/tokyonight.py` 的统一 Moon 色系。
+
+修改后需退出并重新启动 ranger，以加载配色并清除旧预览缓存。

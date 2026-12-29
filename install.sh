@@ -182,6 +182,9 @@ fi
 chmod +x "$DOTFILES_DIR/ranger/scope.sh"
 link_file "$DOTFILES_DIR/ranger/rc.conf" "$HOME/.config/ranger/rc.conf"
 link_file "$DOTFILES_DIR/ranger/scope.sh" "$HOME/.config/ranger/scope.sh"
+link_file "$DOTFILES_DIR/ranger/nvim-preview.lua" "$HOME/.config/ranger/nvim-preview.lua"
+link_file "$DOTFILES_DIR/ranger/colorschemes/tokyonight.py" "$HOME/.config/ranger/colorschemes/tokyonight.py"
+link_file "$DOTFILES_DIR/ranger/rifle.conf" "$HOME/.config/ranger/rifle.conf"
 link_file "$DOTFILES_DIR/ranger/plugins/ghostty_images.py" "$HOME/.config/ranger/plugins/ghostty_images.py"
 
 # -----------------------------

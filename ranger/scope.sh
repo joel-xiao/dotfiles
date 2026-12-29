@@ -24,10 +24,6 @@ file_size() {
 
 ## 通用设置
 HIGHLIGHT_SIZE_MAX=262143 # 256KiB
-HIGHLIGHT_TABWIDTH=${HIGHLIGHT_TABWIDTH:-8}
-HIGHLIGHT_STYLE=${HIGHLIGHT_STYLE:-pablo}
-HIGHLIGHT_OPTIONS="--replace-tabs=${HIGHLIGHT_TABWIDTH} --style=${HIGHLIGHT_STYLE} ${HIGHLIGHT_OPTIONS:-}"
-PYGMENTIZE_STYLE=${PYGMENTIZE_STYLE:-autumn}
 OPENSCAD_IMGSIZE=${RNGR_OPENSCAD_IMGSIZE:-1000,1000}
 OPENSCAD_COLORSCHEME=${RNGR_OPENSCAD_COLORSCHEME:-Tomorrow Night}
 
@@ -76,21 +72,6 @@ handle_extension() {
     xlsx)
         xlsx2csv -- "${FILE_PATH}" && exit 5
         exit 1
-        ;;
-
-    ## HTML
-    htm | html | xhtml)
-        w3m -dump "${FILE_PATH}" && exit 5
-        lynx -dump -- "${FILE_PATH}" && exit 5
-        # macOS 可能没有 elinks，跳过不影响核心功能
-        command -v elinks &>/dev/null && elinks -dump "${FILE_PATH}" && exit 5
-        pandoc -s -t markdown -- "${FILE_PATH}" && exit 5
-        ;;
-
-    ## JSON
-    json)
-        jq --color-output . "${FILE_PATH}" && exit 5
-        python -m json.tool -- "${FILE_PATH}" && exit 5
         ;;
 
     ## 音频格式
@@ -184,25 +165,23 @@ handle_mime() {
         ;;
 
     ## 文本文件
-    text/* | */xml)
+    text/* | */xml | application/json | application/javascript | application/x-javascript | application/toml | application/yaml | application/x-yaml)
         # 使用跨平台的文件大小检测命令
         if [[ "$(file_size)" -gt "${HIGHLIGHT_SIZE_MAX}" ]]; then
             exit 2
         fi
-        if [[ "$(tput colors)" -ge 256 ]]; then
-            local pygmentize_format='terminal256'
-            local highlight_format='xterm256'
-        else
-            local pygmentize_format='terminal'
-            local highlight_format='ansi'
+        # 使用 Neovim 自己的 Treesitter / syntax 与 TokyoNight Moon 配色。
+        # -u NONE 不启动个人插件、LSP、自动命令，也不写入文件或 ShaDa。
+        local renderer="${XDG_CONFIG_HOME:-$HOME/.config}/ranger/nvim-preview.lua"
+        if command -v nvim >/dev/null 2>&1 && [[ -r "${renderer}" ]]; then
+            local rendered
+            rendered="$(RANGER_PREVIEW_FILE="${FILE_PATH}" nvim --headless -u NONE -i NONE -n \
+                -l "${renderer}" 2>/dev/null)" && {
+                printf '%s\n' "${rendered}"
+                exit 5
+            }
         fi
-        env HIGHLIGHT_OPTIONS="${HIGHLIGHT_OPTIONS}" highlight \
-            --out-format="${highlight_format}" \
-            --force -- "${FILE_PATH}" && exit 5
-        env COLORTERM=8bit bat --color=always --style="plain" \
-            -- "${FILE_PATH}" && exit 5
-        pygmentize -f "${pygmentize_format}" -O "style=${PYGMENTIZE_STYLE}" \
-            -- "${FILE_PATH}" && exit 5
+        # 高亮不可用时保留原文，不混用其它主题或重新排版 JSON/HTML。
         exit 2
         ;;
 
